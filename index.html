@@ -17,8 +17,9 @@
 <style>
 :root{color-scheme:light;--ink:#2b2018;--green:#3d5239;--tan:#dcc9a0}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;position:fixed;inset:0;height:auto;overscroll-behavior:none;background:var(--ink);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:var(--h,100%)}
+html{overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{border:0;border-radius:14px;min-height:44px;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
@@ -51,7 +52,9 @@ button{border:0;border-radius:14px;min-height:44px;cursor:pointer;touch-action:m
 
 /* Keep controls clear of the notch and home bar. The far side is rotated, so its bottom is the phone's top. */
 :root{--lr:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
-#s0{--safe:env(safe-area-inset-top,0px)}#s1{--safe:env(safe-area-inset-bottom,0px)}
+#s0{--safe:env(safe-area-inset-top,0px)}#s1{--safe:max(0px,env(safe-area-inset-bottom,0px) - 14px)}
+/* iOS blurs a little below the status bar in home screen apps */
+.standalone #s0{--safe:calc(env(safe-area-inset-top,0px) + 16px)}
 .side{padding:0 var(--lr) var(--safe)}
 .play,.pad{inset:0 var(--lr) var(--safe)}
 
@@ -224,6 +227,15 @@ if(good(d)){
   d.p.forEach(p=>{p.turn=Array.isArray(p.turn)?p.turn:[];p.undo=Array.isArray(p.undo)?p.undo:[]});
   st=d;
 }
+// iPhone home screen apps can report a height that stops short of the screen's bottom edge.
+const fit=()=>{
+  if(!navigator.standalone)return;
+  const wide=innerWidth>innerHeight,full=wide?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),gap=full-innerHeight;
+  document.documentElement.classList.toggle('standalone',!wide);
+  document.documentElement.style.setProperty('--h',gap>0&&gap<100?full+'px':'100%');
+  scrollTo(0,0);
+};
+fit();addEventListener('resize',fit);
 all();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
