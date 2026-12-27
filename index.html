@@ -227,12 +227,13 @@ if(good(d)){
   d.p.forEach(p=>{p.turn=Array.isArray(p.turn)?p.turn:[];p.undo=Array.isArray(p.undo)?p.undo:[]});
   st=d;
 }
-// iPhone home screen apps can report a height that stops short of the screen's bottom edge.
+// iPhone home screen apps lay out 100% height short of the screen's bottom edge, even when
+// innerHeight reports the whole screen, so use the screen's own height.
 const fit=()=>{
   if(!navigator.standalone)return;
   const wide=innerWidth>innerHeight,full=wide?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),gap=full-innerHeight;
   document.documentElement.classList.toggle('standalone',!wide);
-  document.documentElement.style.setProperty('--h',gap>0&&gap<100?full+'px':'100%');
+  document.documentElement.style.setProperty('--h',gap<100?full+'px':'100%');
   scrollTo(0,0);
 };
 fit();addEventListener('resize',fit);
